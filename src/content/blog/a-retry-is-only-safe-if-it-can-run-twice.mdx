@@ -20,7 +20,9 @@ Now the second click is safe. You can repeat it as many times as you need, and t
 
 ## The same three steps in a pipeline
 
-In 2025 I built and ran the LLM pipeline behind a B2B SaaS product. The product turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site. A pipeline is software that moves a job through a fixed series of steps, and here the job was one article. On the way, each article passed through a chain of external services: OpenAI for text, two image APIs, and WordPress at the end. Any of them could time out and leave the pipeline without an answer.
+In 2025 I built and ran the LLM pipeline behind a B2B SaaS product. The product turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site.
+
+A pipeline is software that moves a job through a fixed series of steps, and here the job was one article. On the way, each article passed through a chain of external services: OpenAI for text, two image APIs, and WordPress at the end. Any of them could time out and leave the pipeline without an answer.
 
 So every external call got a retry, the pipeline's version of the second click. Retries kept the pipeline up. They also brought the risk of the double charge with them. A blind retry, one that just sends the same request again, could go like this:
 
@@ -30,7 +32,7 @@ So every external call got a retry, the pipeline's version of the second click. 
 
 The result would be the same article, live twice on a paying customer's site.
 
-What prevented that was the pipeline's version of the order number. Every step got a stable key: an identifier that stays the same on every attempt. A repeated step with the same key is recognized as work already done, so the third step ends differently: the retry is treated as a repeat, and nothing is published again.
+What prevented that was the pipeline's version of the order number. Every step got a stable key: an identifier that stays the same on every attempt. A repeated step with the same key is recognized as work already done, so the list above ends differently: the retry is treated as a repeat, and nothing is published again.
 
 Engineers call this idempotency: running a step twice leaves the same result as running it once. The order number has a technical name too: an idempotency key.
 
