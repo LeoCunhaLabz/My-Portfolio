@@ -23,7 +23,7 @@ const allPosts: Post[] = [
     slug: "a-retry-is-only-safe-if-it-can-run-twice",
     title: "A retry is only safe if it can run twice",
     summary:
-      "A frozen checkout page shows why a retry is risky and what makes it safe. An LLM pipeline I built used the same idea: every step could safely run twice.",
+      "A frozen checkout page shows why a retry is risky and what fixes it. An LLM pipeline I built published some articles twice until every step was safe to repeat.",
     publishedAt: "2026-12-02",
     tags: ["Reliability", "Integrations", "LLM"],
     status: "published",
