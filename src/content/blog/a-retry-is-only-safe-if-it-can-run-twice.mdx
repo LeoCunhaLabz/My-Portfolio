@@ -1,30 +1,40 @@
-Retries kept a pipeline I built above 99% uptime. They could also have published the same article twice on a paying customer's site.
+You click "Pay", the page freezes, and you click again. Now you may have paid twice.
+
+A pipeline I built faced that same risk on every article it published. The checkout page is the easiest way to see why.
+
+## The frozen page
+
+When a checkout page freezes, you know one thing: no answer came back. Maybe the payment failed. Maybe it went through, and only the confirmation got lost. From your side of the screen, both look the same.
+
+Software has a name for the frozen page: a timeout. A timeout only means the answer did not arrive. It does not say whether the request worked.
+
+Clicking "Pay" again has a name too: a retry. If the first payment failed, the retry saves the purchase. If it went through, you are charged twice.
+
+## The receipt number
+
+The way out is a receipt number. The order gets a number before the first click, and every click sends that same number. When the second click arrives, the store sees it has already charged that number. It answers "already paid" and charges nothing.
+
+Now the second click is safe. You can repeat it as many times as you need, and the result is the same as clicking once.
+
+![Diagram: when a checkout page freezes, paying again charges twice; with a receipt number, it charges once.](/blog/a-retry-is-only-safe-if-it-can-run-twice/double-charge-vs-receipt-number.png "One order at a checkout: paying again without a receipt number, and with one.")
+
+## The same three steps in a pipeline
 
 In 2025 I built and ran the LLM pipeline behind a B2B SaaS. It turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site. On the way, each article passed through a chain of external services: OpenAI for text, two image APIs, and WordPress at the end. Any of them could time out and leave the pipeline without an answer.
 
-## A timeout does not tell you what happened
-
-Every external call got a retry. But a timeout only means the answer did not arrive. It does not say whether the request worked.
-
-Think of paying online when the page freezes. Did the payment go through? If you click "Pay" again, you may be charged twice.
-
-An article can be published twice the same way:
+So every external call got a retry, the pipeline's version of the second click. Retries kept uptime above 99%. They also brought the double charge with them:
 
 1. The pipeline sends the article, and WordPress saves it.
 2. The response is lost in a timeout.
 3. The pipeline retries, and WordPress saves it again.
 
-Now the same article is live twice on a paying customer's site.
+The result would be the same article, live twice on a paying customer's site.
 
-![Diagram: after a timeout, a blind retry publishes an article twice; a retry with a stable key publishes it once.](/blog/a-retry-is-only-safe-if-it-can-run-twice/blind-retry-vs-stable-key.png "The same three steps, with and without a stable key.")
+The fix was the pipeline's version of the receipt number. Every step needed a stable key. A repeated run with the same key is recognized as work already done, so the third step ends differently: the retry arrives, the article is already there, and nothing is published again.
 
-## A step that is safe to repeat
+Engineers call this idempotency: running a step twice leaves the same result as running it once.
 
-The fix was to make every step safe to repeat. Engineers call this idempotency: running a step twice leaves the same result as running it once.
-
-To get there, every step needed a stable key, which works like a receipt number. A repeated run with the same key is recognized as work already done.
-
-With the key, the third step ends differently. The retry arrives, the article is already there, and nothing is published again.
+![Diagram: after a timeout, a blind retry publishes an article twice; a retry with a stable key publishes it once.](/blog/a-retry-is-only-safe-if-it-can-run-twice/blind-retry-vs-stable-key.png "The same three steps in the pipeline, with and without a stable key.")
 
 ## What the retries cost
 
