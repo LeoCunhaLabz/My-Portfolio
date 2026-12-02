@@ -1,10 +1,14 @@
-In 2025 I built and ran the generation pipeline of a B2B SaaS. It turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site.
+Retries kept a pipeline I built above 99% uptime. They could also have published the same article twice on a paying customer's site.
 
-Each article went through a chain of external services: OpenAI for text, two image APIs, and WordPress at the end. Any of them could time out. Retries kept the pipeline above 99% uptime, but only because every workflow was idempotent.
+In 2025 I built and ran the LLM pipeline behind a B2B SaaS. It turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site. On the way, each article passed through a chain of external services: OpenAI for text, two image APIs, and WordPress at the end. Any of them could time out and leave the pipeline without an answer.
 
 ## A timeout does not tell you what happened
 
-Every external call got a retry. The problem is that a timeout does not tell you whether the request failed:
+Every external call got a retry. But a timeout only means the answer did not arrive. It does not say whether the request worked.
+
+Think of paying online when the page freezes. Did the payment go through? If you click "Pay" again, you may be charged twice.
+
+An article can be published twice the same way:
 
 1. The pipeline sends the article, and WordPress saves it.
 2. The response is lost in a timeout.
@@ -14,9 +18,11 @@ Now the same article is live twice on a paying customer's site.
 
 ![Diagram: after a timeout, a blind retry publishes an article twice; a retry with a stable key publishes it once.](/blog/a-retry-is-only-safe-if-it-can-run-twice/blind-retry-vs-stable-key.png "The same three steps, with and without a stable key.")
 
-## A step that can run twice
+## A step that is safe to repeat
 
-Idempotent means a step that runs twice leaves the same result as running once. To get there, every step needed a stable key, so a repeated run is recognized as the same work.
+The fix was to make every step safe to repeat. Engineers call this idempotency: running a step twice leaves the same result as running it once.
+
+To get there, every step needed a stable key, which works like a receipt number. A repeated run with the same key is recognized as work already done.
 
 With the key, the third step ends differently. The retry arrives, the article is already there, and nothing is published again.
 
