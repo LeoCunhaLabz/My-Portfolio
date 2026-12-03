@@ -2,31 +2,37 @@ You click "Pay", the page freezes, and you click again. Now you may have paid tw
 
 A pipeline I built faced that same risk on every article it published. Before the fix, some articles did go out twice. The checkout page is the easiest way to see how that can happen.
 
-## The frozen page
+> **In short**
+>
+> - A frozen page (a timeout) does not tell you whether the request worked. So trying again (a retry) can do the same work twice: a double charge, or the same article published twice.
+> - The fix: give every step a stable key, like an order number, and make sure something checks it. Running a step twice then leaves the same result as running it once. Engineers call this idempotency.
+> - In the LLM pipeline I built, the duplicate articles stopped once every step had its key.
+
+## Why a retry after a timeout is risky
 
 When a checkout page freezes, you know one thing: no answer came back. Maybe the payment failed. Maybe it went through, and only the confirmation got lost. From your side of the screen, both look the same.
 
-Software has a name for the frozen page: a timeout. A timeout only means the answer did not arrive in time. It does not say whether the request worked.
+Software has a name for the frozen page: a **timeout**. A timeout only means the answer did not arrive in time. It does not say whether the request worked.
 
-Clicking "Pay" again has a name too: a retry. If the first payment failed, the retry saves the purchase. If it went through, you are charged twice.
+Clicking "Pay" again has a name too: a **retry**. If the first payment failed, the retry saves the purchase. If it went through, you are charged twice.
 
-## The order number
+## The fix at checkout: an order number
 
-The way out is an order number. The order gets its number before the first click, and every click sends that same number. When the second click arrives, the store sees it has already taken payment for that order. It answers "already paid" and charges nothing.
+The way out is an **order number**. The order gets its number before the first click, and every click sends that same number. When the second click arrives, the store sees it has already taken payment for that order. It answers "already paid" and charges nothing.
 
 Now the second click is safe. You can repeat it as many times as you need, and the result is the same as clicking once.
 
 ![Diagram: when a checkout page freezes, paying again charges twice; with an order number, it charges once.](/blog/a-retry-is-only-safe-if-it-can-run-twice/double-charge-vs-order-number.png "A frozen checkout page: paying again without an order number, and with one.")
 
-## The same three steps in my pipeline
+## The same risk in an LLM pipeline I built
 
-In 2025 I joined a B2B SaaS product as its only developer. The product turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site. I built the first version, wrote its LLM pipeline in Node.js and TypeScript, and then ran it in production.
+In 2025 I joined a B2B SaaS product as its **only developer**. The product turns a keyword into an illustrated SEO article and publishes it to the customer's WordPress site. I built the first version, wrote its LLM pipeline in Node.js and TypeScript, and then ran it in production.
 
 An LLM, or large language model, is the kind of AI that writes text. A pipeline is software that moves a job through a fixed series of steps, and here the job was one article.
 
 On the way, each article passed through a chain of external services: OpenAI for text, two image APIs, and WordPress at the end. Any of them could time out and leave the pipeline without an answer.
 
-So I added a retry to every external call, the pipeline's version of the second click. Retries kept the pipeline up. They also brought the risk of the double charge with them. A blind retry, one that sends the request again with nothing to mark it as a repeat, goes like this:
+So I added a retry to every external call, the pipeline's version of the second click. Retries kept the pipeline up. They also brought the risk of the double charge with them. A **blind retry**, one that sends the request again with nothing to mark it as a repeat, goes like this:
 
 1. The pipeline sends the article, and WordPress saves it.
 2. The response is lost: a timeout.
@@ -34,21 +40,31 @@ So I added a retry to every external call, the pipeline's version of the second 
 
 The result is the same article, live twice on a customer's site. Before the fix, some articles were published twice.
 
-## A key for every step
+## Idempotency: a stable key for every step
 
-The fix was the pipeline's version of the order number. I gave every step a stable key: an identifier that stays the same on every attempt. A repeated step with the same key is recognized as work already done.
+The fix was the pipeline's version of the order number. I gave every step a **stable key**: an identifier that stays the same on every attempt. A repeated step with the same key is recognized as work already done.
 
-Engineers call this idempotency: running a step twice leaves the same result as running it once. The order number has a technical name too: an idempotency key.
+Engineers call this **idempotency**: running a step twice leaves the same result as running it once. The order number and the stable key share a technical name: an **idempotency key**.
 
-## Who checks the key
+## Who checked the key in the publishing step: a WordPress plugin
 
-A key does nothing unless something checks it. In the checkout, the store checks the order number. In the publishing step, the check lived on the WordPress side, in a plugin.
+A key does nothing unless something checks it. At checkout, the store checks the order number. In the publishing step, the check lived on the WordPress side, in a plugin.
 
 The two developers who joined the project after me built that plugin under my supervision. The pipeline sent the key with the article, and the plugin recognized a key it had already seen.
 
-So the list above ends differently: the retry arrives, the plugin treats it as a repeat, and nothing is published again.
+So the three steps now end differently: the retry arrives, the plugin treats it as a repeat, and nothing is published again.
 
 ![Diagram: after a timeout, a blind retry publishes an article twice; a retry with a stable key publishes it once.](/blog/a-retry-is-only-safe-if-it-can-run-twice/blind-retry-vs-stable-key.png "The same three steps in the pipeline, without a stable key and with one.")
+
+### The checkout and the pipeline, side by side
+
+| At checkout | In the pipeline |
+| --- | --- |
+| A frozen page | A timeout on a call to an external service |
+| A second click on "Pay" | A retry of that call |
+| The risk: a double charge | The risk: the same article, published twice |
+| The fix: an order number | The fix: a stable key |
+| Checked by: the store | Checked by: a WordPress plugin, in the publishing step |
 
 ## What the retries cost
 
@@ -57,10 +73,10 @@ Retrying every external call had two costs:
 - **Every step needs a stable key.** Without one, a step cannot tell a retry from new work. That is one more thing to design and check for every step.
 - **A retry can hide a real failure.** A service that fails often can still look healthy, because the article still goes out. So every retry has to be monitored, including the ones that work. I added structured logging and monitoring for the pipeline and its external calls.
 
-## The result
+## The result: the duplicates stopped
 
 Once every step had its key, the duplicates stopped.
 
-Uptime stayed above 99% during my eight months on the project. In that time, the platform generated 7.5K+ articles and reached 100+ paying customers.
+**Uptime stayed above 99%** during my eight months on the project. In that time, the platform generated 7.5K+ articles and reached 100+ paying customers.
 
 The retries were only safe because every step could run twice.
