@@ -49,7 +49,7 @@ const MarkdownImage = ({ src, alt = "", title }: ComponentPropsWithoutRef<"img">
 };
 
 const components: MDXComponents = {
-  h2: (props) => <h2 className="mt-14 scroll-mt-24 font-serif text-2xl md:text-3xl" {...props} />,
+  h2: (props) => <h2 className="mt-14 scroll-mt-24 text-balance font-serif text-2xl md:text-3xl" {...props} />,
   h3: (props) => <h3 className="mt-8 text-lg font-semibold" {...props} />,
   p: (props) => <p className="mt-4 leading-relaxed text-white/70" {...props} />,
   strong: (props) => <strong className="font-semibold text-white" {...props} />,
@@ -59,9 +59,10 @@ const components: MDXComponents = {
   li: (props) => <li className="pl-1" {...props} />,
   blockquote: (props) => <blockquote className="mt-6 border-l-2 border-emerald-300 pl-4 text-white/80" {...props} />,
   table: (props) => (
-    // On phones the table scrolls sideways; tabIndex lets keyboard users scroll it too.
+    // On phones a table with three or more columns scrolls sideways, and a
+    // two-column one fits the screen; tabIndex lets keyboard users scroll it too.
     <div tabIndex={0} className="mt-6 overflow-x-auto rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300">
-      <table className="w-full min-w-[560px] border-collapse text-left text-sm" {...props} />
+      <table className="w-full border-collapse text-left text-sm [&:has(th:nth-child(3))]:min-w-[560px]" {...props} />
     </div>
   ),
   th: (props) => <th className="border-b border-white/15 py-3 pr-4 font-semibold text-white" {...props} />,
