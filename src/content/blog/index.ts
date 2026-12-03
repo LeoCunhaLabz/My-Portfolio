@@ -19,16 +19,25 @@ export type Post = {
 };
 
 const allPosts: Post[] = [
-  // Published for now so the layout can be checked in production. Set it back to
-  // "draft" when the first real post is published.
+  {
+    slug: "a-retry-is-only-safe-if-it-can-run-twice",
+    title: "A retry is only safe if it can run twice",
+    summary:
+      "A frozen checkout page shows why a retry is risky and what fixes it. An LLM pipeline I built published some articles twice until every step was safe to repeat.",
+    publishedAt: "2026-12-03",
+    tags: ["Reliability", "Integrations", "LLM"],
+    status: "published",
+  },
+  // A reference for every format a post can use. It stays a draft, so it only shows
+  // in `next dev` and on preview deployments.
   {
     slug: "placeholder-post",
     title: "Placeholder: how a post looks on this site",
     summary:
-      "A placeholder that shows every format a post can use: headings, lists, code, tables, quotes and images. The first real post will replace it.",
+      "A placeholder that shows every format a post can use: headings, lists, code, tables, quotes and images.",
     publishedAt: "2026-10-22",
     tags: ["Placeholder", "Formatting"],
-    status: "published",
+    status: "draft",
   },
 ];
 
