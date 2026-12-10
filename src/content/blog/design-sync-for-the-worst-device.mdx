@@ -1,0 +1,73 @@
+You add "eggs" to a shared shopping list. Then a phone that was offline all morning syncs its old copy, and the eggs are gone.
+
+My first sync design for ONYX, the training app I am building, could lose data the same way. A device with an old list permanently deleted exercises created on another device. This is what I changed, and the trade-off I accepted.
+
+> **In short**
+>
+> - ONYX saves everything on the device first and syncs later (offline-first). My first sync design assumed every device was up to date, so a device with an old list could delete exercises created on another device.
+> - I replaced it with one rule for every kind of data: each item is decided on its own, the newest change wins (last-write-wins), and a deletion leaves a marker (a tombstone) instead of erasing the item.
+> - The cost: when two devices edit the same item, only the newest edit survives. The tests cover the exact cases that had lost data.
+
+## Why ONYX saves on the device first
+
+ONYX is a powerlifting training log for lifters in Brazil. I build it alone, from the product decisions to the deployment.
+
+Lifters log each set during the workout, often in a gym with weak signal. Logging a set should never wait for the network. So the app saves everything on the device first and syncs in the background with the server. This design is called **offline-first**.
+
+**Sync** is the part that makes every device agree on the same data. Offline-first moves a hard job into the app: when two devices disagree, the app has to decide who is right.
+
+## The shopping list: when the old copy wins
+
+Picture the shared shopping list again. You add eggs. The other phone was offline all morning, so its copy has no eggs. When it comes back online, it sends its whole list, and its old copy replaces the list.
+
+Nothing was wrong with either phone. The problem was the rule: "the last list to arrive is the truth". That rule only works if every phone is up to date.
+
+![Diagram: an old phone syncs its old copy and the eggs are gone; when each item is decided on its own, they stay.](/blog/design-sync-for-the-worst-device/shopping-list-old-copy-vs-item-by-item.png "The shopping list: the whole old copy wins, or each item is decided on its own.")
+
+## How my first sync design lost data
+
+My first sync design made that same assumption. It lost data in two ways:
+
+1. **Exercises.** Each device sent its full list of custom exercises. A device with an old list could permanently delete exercises created on another device.
+2. **Workouts.** The design treated workouts as append-only: new workouts were added, and nothing else. Edits and deletions of workouts were discarded.
+
+The exercise bug came from designing for the typical device, one that is online and up to date. The device that breaks sync is the other one: late, offline or out of date.
+
+## The fix: last-write-wins and tombstones for every kind of data
+
+I replaced both designs with one contract, a set of rules that every entity follows. An entity is the app's name for each kind of data it syncs:
+
+- **Last-write-wins.** Each item is compared on its own, by the time it was last updated. The newest change wins.
+- **Soft deletes and tombstones.** Deleting an item does not erase it. Like a crossed-out item on the shopping list, it keeps a "deleted" mark, called a tombstone. A late sync from an old device can't bring a deleted workout back, because the tombstone is newer than the old copy.
+- **One transaction.** The server applies each sync inside a database transaction, so a sync is saved completely or not at all.
+
+The rule for deciding which change wins lives in a pure module: code with no database and no network, only input and output. That makes it easy to test.
+
+![Diagram: in the first design, an old device's full list deletes a new exercise; now the newest change wins, per item.](/blog/design-sync-for-the-worst-device/full-list-vs-last-write-wins.png "The same three steps in ONYX: the first design and the one rule that replaced it.")
+
+## The shopping list and ONYX, side by side
+
+| On the shopping list | In ONYX |
+| --- | --- |
+| A phone offline all morning | A device that syncs late, with old data |
+| Its old copy replaces the list | Its full list of exercises deleted newer ones |
+| Fix: decide item by item, newest wins | Fix: last-write-wins by update time, for each item |
+| A crossed-out item stays crossed out | A deleted item keeps its tombstone |
+
+## The trade-off: only the newest edit survives
+
+Last-write-wins has a known cost. When two devices edit the same item, only the newest edit survives. The other edit is lost, not merged.
+
+I accepted that cost on purpose. One rule for every entity is simple to reason about and to test. A smarter merge for each kind of data would mean more rules, and more places for the next sync bug to hide.
+
+## How I test the cases that lost data
+
+I test the decision logic against the exact cases that had lost data: the old list that deleted exercises, and the workout edits and deletions that were discarded. Integration tests also cover the sync route on the API.
+
+Those tests are part of the 500+ automated test cases in ONYX, and they run on every pull request before it can merge.
+
+## The lesson: design for the worst device
+
+My first design asked what a typical device does. The better question is what the worst device can do. Now every sync rule assumes a device can be late, offline or out of date.
+
+The full [ONYX case study](https://www.leonardo-cunha.com/projects/onyx) covers the rest of the app: the training math, the stack and the other decisions.
