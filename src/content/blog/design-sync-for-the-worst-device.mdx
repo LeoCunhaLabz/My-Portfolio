@@ -10,7 +10,7 @@ My first sync design for ONYX, the training app I am building, could lose data t
 
 ## Why ONYX saves on the device first
 
-ONYX is a powerlifting training log for lifters in Brazil. I build it alone, from the product decisions to the deployment.
+[ONYX](https://onyxtreino.com.br) is a powerlifting training log for lifters in Brazil, in Portuguese, still before its public launch. I build it alone, from the product decisions to the deployment.
 
 Lifters log each set during the workout, often in a gym with weak signal. Logging a set should never wait for the network. So the app saves everything on the device first and syncs in the background with the server. This design is called **offline-first**.
 
@@ -70,4 +70,4 @@ Those tests are part of the 500+ automated test cases in ONYX, and they run on e
 
 My first design asked what a typical device does. The better question is what the worst device can do. Now every sync rule assumes a device can be late, offline or out of date.
 
-The full [ONYX case study](https://www.leonardo-cunha.com/projects/onyx) covers the rest of the app: the training math, the stack and the other decisions.
+You can see the app at [onyxtreino.com.br](https://onyxtreino.com.br). The full [ONYX case study](https://www.leonardo-cunha.com/projects/onyx) covers the rest: the training math, the stack and the other decisions.
