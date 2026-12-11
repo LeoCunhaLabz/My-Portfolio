@@ -24,7 +24,7 @@ const allPosts: Post[] = [
     title: "Design sync for the worst device, not the typical one",
     summary:
       "My app deleted data that nobody deleted. How I replaced the sync design in ONYX with last-write-wins and tombstones, and the trade-off I accepted.",
-    publishedAt: "2026-12-10",
+    publishedAt: "2026-12-11",
     tags: ["Offline-first", "Sync", "Last-write-wins", "ONYX"],
     status: "published",
   },
