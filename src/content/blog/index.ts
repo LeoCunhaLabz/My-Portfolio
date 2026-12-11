@@ -23,7 +23,7 @@ const allPosts: Post[] = [
     slug: "design-sync-for-the-worst-device",
     title: "Design sync for the worst device, not the typical one",
     summary:
-      "A phone that was offline all morning can erase what you just added. How I replaced the sync design in ONYX with last-write-wins and tombstones.",
+      "My app deleted data that nobody deleted. How I replaced the sync design in ONYX with last-write-wins and tombstones, and the trade-off I accepted.",
     publishedAt: "2026-12-10",
     tags: ["Offline-first", "Sync", "Last-write-wins", "ONYX"],
     status: "published",
