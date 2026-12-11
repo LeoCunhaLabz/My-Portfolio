@@ -20,6 +20,15 @@ export type Post = {
 
 const allPosts: Post[] = [
   {
+    slug: "design-sync-for-the-worst-device",
+    title: "Design sync for the worst device, not the typical one",
+    summary:
+      "My app deleted data that nobody deleted. How I replaced the sync design in ONYX with last-write-wins and tombstones, and the trade-off I accepted.",
+    publishedAt: "2026-12-11",
+    tags: ["Offline-first", "Sync", "Last-write-wins", "ONYX"],
+    status: "published",
+  },
+  {
     slug: "a-retry-is-only-safe-if-it-can-run-twice",
     title: "A retry is only safe if it can run twice",
     summary:
