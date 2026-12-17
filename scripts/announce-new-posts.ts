@@ -24,6 +24,8 @@ const dryRun = process.env.DRY_RUN === "true";
 type Campaign = { id: number; name: string; status: string };
 
 const marker = (post: Post) => `[post:${post.slug}]`;
+// Brevo caps campaign names at 128 characters, so the marker goes first.
+const campaignName = (post: Post) => `${marker(post)} ${post.title}`.slice(0, 128);
 
 function duePosts(today: Date) {
   return publishedPosts.filter((post) => {
@@ -109,13 +111,12 @@ async function main() {
         const created = await brevo<{ id: number }>(apiKey, "/emailCampaigns", {
           method: "POST",
           body: {
-            name: `New post: ${post.title} ${marker(post)}`,
+            name: campaignName(post),
             subject: email.subject,
             previewText: email.previewText,
             htmlContent: email.html,
-            sender: { id: senderId },
+            sender: { id: senderId, name: "Leonardo Cunha" },
             recipients: { listIds: [listId] },
-            tag: "blog-post",
           },
         });
         campaignId = created.id;

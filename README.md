@@ -123,7 +123,7 @@ Abuse protection: a hidden field that only bots fill in, and a Vercel Firewall r
 Every new post is emailed to the list once, without anyone pressing a button. Vercel reports each deployment to GitHub; after a successful production deployment, `.github/workflows/announce-new-posts.yml` runs `scripts/announce-new-posts.ts`, which:
 
 1. Picks the published posts dated on or after the day this started (2026-12-17, the `ANNOUNCE_FROM` constant), at most 14 days old and without `announce: false`. Older posts were announced by hand.
-2. Skips any post that already has a Brevo campaign whose name holds `[post:<slug>]`, whatever its status. A draft with that marker, left by a run that stopped halfway, is sent instead of creating another one.
+2. Skips any post that already has a Brevo campaign whose name holds `[post:<slug>]` (the name starts with it), whatever its status. A draft with that marker, left by a run that stopped halfway, is sent instead of creating another one.
 3. Waits until the post's page answers on www.leonardo-cunha.com, then creates a campaign for the blog list, sent by Leonardo Cunha (sender 1, dev@leonardo-cunha.com), with the subject "New post: " followed by the title, and sends it. The email (`scripts/announcement-email.ts`) has the post's title, its summary from `src/content/blog/index.ts`, a button to the post and Brevo's unsubscribe link. Brevo only sends to confirmed contacts who have not unsubscribed.
 
 The workflow logs show what was sent, by campaign ID, never an address. A failed send turns the run red, and GitHub emails the repository owner.
