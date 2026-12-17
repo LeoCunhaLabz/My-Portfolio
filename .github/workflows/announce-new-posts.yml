@@ -1,0 +1,41 @@
+name: Announce new posts
+
+# Emails each new blog post to the newsletter list (#6) once production serves it.
+# Vercel reports every deployment to GitHub, and only a successful production one
+# starts the job. scripts/announce-new-posts.ts decides what is new and never sends
+# a post twice. Start it by hand from the Actions tab to see what it would send
+# (dry run, the default) or to retry a failed send.
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list what would be sent
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: announce-new-posts
+  cancel-in-progress: false
+
+jobs:
+  announce:
+    name: Email new posts to subscribers
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+      - run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/announce-new-posts.ts
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LIST_ID: "5"
+          BREVO_SENDER_ID: "1"
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
