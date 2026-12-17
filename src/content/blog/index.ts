@@ -20,6 +20,15 @@ export type Post = {
 
 const allPosts: Post[] = [
   {
+    slug: "one-job-per-step",
+    title: "One job per step: prompt chaining with a final review",
+    summary:
+      "Everyone is talking about AI agents. My LLM pipeline was a chain of small steps (prompt chaining) with a final check: why it wasn't an agent, and its cost.",
+    publishedAt: "2026-12-17",
+    tags: ["LLM", "Prompt chaining", "AI agents", "AI pipelines"],
+    status: "published",
+  },
+  {
     slug: "design-sync-for-the-worst-device",
     title: "Design sync for the worst device, not the typical one",
     summary:

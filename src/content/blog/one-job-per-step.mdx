@@ -1,0 +1,86 @@
+Everyone is talking about AI agents. The LLM pipeline I built for 100+ paying customers was simpler: small steps and a final check.
+
+It made every article more expensive, on purpose: more model calls, and one extra step just to check it.
+
+The pipeline was part of a B2B SaaS whose first version I built in 2025. A customer picked a keyword, and the product delivered a finished SEO article, with images, to the customer's WordPress site. I joined as the only developer. When two more developers joined, I kept the article generation core.
+
+Picture a restaurant kitchen at dinner time. One cook doesn't make the whole meal. Each station has one job, and the chef checks every plate before it goes out. My pipeline followed the same idea.
+
+> **In short**
+>
+> - I could have asked the model for each article in one long prompt. The pipeline I built wrote every article in steps instead, each with one job: keywords, outline, introduction, then the body and conclusion together. Engineers call this **prompt chaining**.
+> - The fifth and last step, a **reviewer agent**, checked each article's coherence and reading level before it was published to a paying customer's site.
+> - The price: more model calls for every article. In return, each step was easier to control and to fix, and the check came before any customer saw the article.
+> - The scale: in my eight months on the project, the platform produced 7.5K+ articles for 100+ paying customers.
+
+## The decision: a chain of steps, not one long prompt
+
+I wrote the pipeline in Node.js and TypeScript. Each article needed the right keywords, a structure, text that read well, images and a clean publish to WordPress. The text came from an OpenAI language model (an LLM), and the images from two image banks.
+
+The simplest design was one long prompt: send the keyword, get back a whole article. A kitchen shows why I split it into steps instead.
+
+## A kitchen line: one job per station, and a final check
+
+A kitchen splits a meal into stations. Prep cuts and measures before service starts. When an order comes in, the grill cooks the meat while another station makes the sides. Plating puts the plate together. Each station does one thing.
+
+At the end is **the pass**, the counter between the kitchen and the dining room. The chef checks every plate there before it goes to the table.
+
+![Diagram: a kitchen line where each station has one job and the chef checks every plate at the pass before the table.](/blog/one-job-per-step/kitchen-line-grill-and-sides.png "A kitchen line: one job per station, and a check at the pass.")
+
+## The five steps in my pipeline (prompt chaining)
+
+My pipeline followed the same idea, with two differences: its steps ran one after another, and each step used the output of the one before. In order:
+
+1. **Keywords.** The main keyword first, then the secondary keywords.
+2. **Outline.** The titles, subtitles and sections.
+3. **Introduction.** Its own step, after the outline.
+4. **Body and conclusion.** The rest of the text, after the introduction.
+5. **Reviewer agent.** A final check of coherence and reading level.
+
+Outside these five steps, the same pipeline also added the images and sent the article to the customer's WordPress site.
+
+Each step had one job and built on the step before it, so the outline shaped the text. This is **prompt chaining**: one big request split into a chain of smaller prompts, where each prompt uses the output of the one before it.
+
+![Diagram: one long prompt turns a keyword into a whole article; the pipeline I built uses five steps, the last one a reviewer.](/blog/one-job-per-step/one-long-prompt-vs-five-steps.png "One long prompt, or the five steps I built, each with one job.")
+
+## Why one job per step is easier to control and to fix
+
+A long prompt asks the model to plan and write everything at once. A chain asks for one thing at a time, and every step leaves something you can read.
+
+| One long prompt | Five steps |
+| --- | --- |
+| The model plans and writes in one answer | Each step asks for one thing |
+| The structure is buried in the answer | The outline comes first and shapes the text |
+| To fix one part, you edit the prompt that writes every part | To fix one part, you edit the step that wrote it |
+| One model call per article | Several model calls per article |
+
+The rule I took from this pipeline: give the model **one job at a time**. A small step is easier to control, and easier to fix, than one long prompt.
+
+## A chain of steps is not an agent
+
+The last step had "agent" in its name, but the pipeline as a whole was not an AI agent. An agent lets the model decide what to do next. In my pipeline, the code fixed the order, and each article moved through the steps one after another.
+
+Anthropic's guide [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) calls this pattern prompt chaining. It recommends "finding the simplest solution possible, and only increasing complexity when needed." For my pipeline, a fixed order was easier to control and to fix, and the articles went straight to paying customers' sites.
+
+## The reviewer agent: the check before anything reached a customer
+
+The articles went straight to the customers' own sites. So the pipeline ended its writing with a reviewer agent, its chef at the pass. It checked two things:
+
+- **Coherence:** does the article hold together?
+- **Reading level:** is the text as easy to read as the article needs?
+
+## The price I accepted: more model calls on every article
+
+Both choices had a cost. Writing each article in steps meant more calls to the model than one prompt would need. The reviewer, the fifth step, added more cost to every article.
+
+I accepted both. The steps made the generation easier to control and to fix. The review was there to catch incoherent text, or the wrong reading level, before a customer saw it.
+
+For scale: I was on the project for eight months, from January to August 2025. In that time, the platform produced 7.5K+ articles (9M+ words) for 100+ paying customers. Those are the platform's totals while I was on it, not a measure of the steps alone.
+
+## What I would tell another engineer
+
+- Split the work into steps that each ask for one thing.
+- Let each step build on the one before, so the plan shapes the result.
+- Put a check before anything reaches a customer, and pay for it on purpose.
+
+Every external call in this pipeline could fail, too. How I made its retries safe is in [A retry is only safe if it can run twice](https://www.leonardo-cunha.com/blog/a-retry-is-only-safe-if-it-can-run-twice).
