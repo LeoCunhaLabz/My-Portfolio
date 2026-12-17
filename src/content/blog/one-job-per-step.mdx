@@ -1,23 +1,24 @@
-Everyone is talking about AI agents. The LLM pipeline I built for 100+ paying customers was simpler: small steps and a final check.
+One prompt can write a whole article with AI. So why did I build a pipeline that made every article cost more?
 
-It made every article more expensive, on purpose: more model calls, and one extra step just to check it.
+Because one long prompt is hard to control. If the article comes out wrong, it's not clear which part of the prompt caused it. And a fix to one part can change the rest. A chain of small steps, each with one job, and a check at the end is easier to control and to fix. It also takes more calls to the AI model, so each article costs more.
 
-The pipeline was part of a B2B SaaS whose first version I built in 2025. A customer picked a keyword, and the product delivered a finished SEO article, with images, to the customer's WordPress site. I joined as the only developer. When two more developers joined, I kept the article generation core.
+I built a pipeline like this in 2025, in the first version of a B2B SaaS. A customer picked a keyword, and the product delivered a finished SEO article, with images, to the customer's WordPress site.
 
-Picture a restaurant kitchen at dinner time. One cook doesn't make the whole meal. Each station has one job, and the chef checks every plate before it goes out. My pipeline followed the same idea.
+Picture a restaurant kitchen at dinner time. One cook doesn't make the whole meal. Each station has one job, and the chef checks every plate before it goes out. My pipeline worked the same way.
 
 > **In short**
 >
-> - I could have asked the model for each article in one long prompt. The pipeline I built wrote every article in steps instead, each with one job: keywords, outline, introduction, then the body and conclusion together. Engineers call this **prompt chaining**.
-> - The fifth and last step, a **reviewer agent**, checked each article's coherence and reading level before it was published to a paying customer's site.
-> - The price: more model calls for every article. In return, each step was easier to control and to fix, and the check came before any customer saw the article.
-> - The scale: in my eight months on the project, the platform produced 7.5K+ articles for 100+ paying customers.
+> - **Why not one prompt?** One long prompt is hard to control: if the article comes out wrong, it's not clear which part of the prompt caused it.
+> - **What I built instead:** a chain of steps, each with one job (keywords, outline, introduction, then the body and conclusion). Engineers call this **prompt chaining**.
+> - **The check:** the fifth and last step, called the reviewer agent, checked coherence and reading level before the article reached a paying customer's site.
+> - **The price:** more model calls on every article.
+> - **Not an AI agent:** the order of the steps was fixed in advance, not chosen by the model.
 
 ## The decision: a chain of steps, not one long prompt
 
-I wrote the pipeline in Node.js and TypeScript. Each article needed the right keywords, a structure, text that read well, images and a clean publish to WordPress. The text came from an OpenAI language model (an LLM), and the images from two image banks.
+The simplest design was one long prompt: send the keyword, get back a whole article. I split the work into steps instead.
 
-The simplest design was one long prompt: send the keyword, get back a whole article. A kitchen shows why I split it into steps instead.
+The pipeline was written in Node.js and TypeScript. Each article needed the right keywords, a structure, text that read well, images, and clean publishing to WordPress. The text came from an OpenAI language model (an LLM), and the images from two image banks. A kitchen shows why steps fit this work.
 
 ## A kitchen line: one job per station, and a final check
 
@@ -25,11 +26,11 @@ A kitchen splits a meal into stations. Prep cuts and measures before service sta
 
 At the end is **the pass**, the counter between the kitchen and the dining room. The chef checks every plate there before it goes to the table.
 
-![Diagram: a kitchen line where each station has one job and the chef checks every plate at the pass before the table.](/blog/one-job-per-step/kitchen-line-grill-and-sides.png "A kitchen line: one job per station, and a check at the pass.")
+![Diagram: a kitchen line where each station has one job and the chef checks every plate at the pass before the table.](/blog/one-job-per-step/kitchen-line-grill-and-sides.png "One job per station, and the chef checks every plate before it reaches the table.")
 
 ## The five steps in my pipeline (prompt chaining)
 
-My pipeline followed the same idea, with two differences: its steps ran one after another, and each step used the output of the one before. In order:
+My pipeline followed the same idea, with two differences: its steps ran one after another, and each step built on what the steps before it produced. In order:
 
 1. **Keywords.** The main keyword first, then the secondary keywords.
 2. **Outline.** The titles, subtitles and sections.
@@ -37,11 +38,11 @@ My pipeline followed the same idea, with two differences: its steps ran one afte
 4. **Body and conclusion.** The rest of the text, after the introduction.
 5. **Reviewer agent.** A final check of coherence and reading level.
 
-Outside these five steps, the same pipeline also added the images and sent the article to the customer's WordPress site.
+Apart from these five steps, the pipeline also added the images and sent the article to the customer's WordPress site.
 
 Each step had one job and built on the step before it, so the outline shaped the text. This is **prompt chaining**: one big request split into a chain of smaller prompts, where each prompt uses the output of the one before it.
 
-![Diagram: one long prompt turns a keyword into a whole article; the pipeline I built uses five steps, the last one a reviewer.](/blog/one-job-per-step/one-long-prompt-vs-five-steps.png "One long prompt, or the five steps I built, each with one job.")
+![Diagram: one long prompt turns a keyword into a whole article; the pipeline I built used five steps, the last one a reviewer.](/blog/one-job-per-step/one-long-prompt-vs-five-steps.png "One long prompt, or the five steps I built, each with one job.")
 
 ## Why one job per step is easier to control and to fix
 
@@ -50,32 +51,32 @@ A long prompt asks the model to plan and write everything at once. A chain asks 
 | One long prompt | Five steps |
 | --- | --- |
 | The model plans and writes in one answer | Each step asks for one thing |
-| The structure is buried in the answer | The outline comes first and shapes the text |
+| The plan and the text come back in one answer | The outline comes first and shapes the text |
 | To fix one part, you edit the prompt that writes every part | To fix one part, you edit the step that wrote it |
 | One model call per article | Several model calls per article |
 
-The rule I took from this pipeline: give the model **one job at a time**. A small step is easier to control, and easier to fix, than one long prompt.
+The rule I took from this pipeline: give the model **one job at a time**.
 
-## A chain of steps is not an agent
+## A chain of steps is not an AI agent
 
 The last step had "agent" in its name, but the pipeline as a whole was not an AI agent. An agent lets the model decide what to do next. In my pipeline, the code fixed the order, and each article moved through the steps one after another.
 
-Anthropic's guide [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) calls this pattern prompt chaining. It recommends "finding the simplest solution possible, and only increasing complexity when needed." For my pipeline, a fixed order was easier to control and to fix, and the articles went straight to paying customers' sites.
+Anthropic's guide [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) calls this pattern prompt chaining. It recommends "finding the simplest solution possible, and only increasing complexity when needed." By that rule, one long prompt was the simplest option, so the extra steps had to earn their cost. Here, they bought control: each step was easier to check and to fix, and the review came before any customer saw the article.
 
-## The reviewer agent: the check before anything reached a customer
+## The reviewer agent: a check on every article before it was published
 
-The articles went straight to the customers' own sites. So the pipeline ended its writing with a reviewer agent, its chef at the pass. It checked two things:
+The articles went straight to the customers' own sites. So the last of the five steps was a reviewer agent, the pipeline's chef at the pass. It checked two things:
 
 - **Coherence:** does the article hold together?
 - **Reading level:** is the text as easy to read as the article needs?
 
 ## The price I accepted: more model calls on every article
 
-Both choices had a cost. Writing each article in steps meant more calls to the model than one prompt would need. The reviewer, the fifth step, added more cost to every article.
+Both choices had a cost. Writing each article in steps meant more calls to the model than one prompt would need. The reviewer, the fifth step, added to the cost of every article.
 
 I accepted both. The steps made the generation easier to control and to fix. The review was there to catch incoherent text, or the wrong reading level, before a customer saw it.
 
-For scale: I was on the project for eight months, from January to August 2025. In that time, the platform produced 7.5K+ articles (9M+ words) for 100+ paying customers. Those are the platform's totals while I was on it, not a measure of the steps alone.
+For scale: I was on the project for eight months, from January to August 2025. In that time, the platform had 100+ paying customers and produced 7.5K+ articles (9M+ words). Those are the platform's totals while I was on it, not a measure of the steps alone.
 
 ## What I would tell another engineer
 

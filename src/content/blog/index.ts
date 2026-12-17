@@ -21,9 +21,9 @@ export type Post = {
 const allPosts: Post[] = [
   {
     slug: "one-job-per-step",
-    title: "One job per step: prompt chaining with a final review",
+    title: "One AI prompt can write the article. Why use a chain of steps?",
     summary:
-      "Everyone is talking about AI agents. My LLM pipeline was a chain of small steps (prompt chaining) with a final check: why it wasn't an agent, and its cost.",
+      "Why I split an LLM article pipeline into small steps (prompt chaining) with a final review, why that isn't an AI agent, and what it cost.",
     publishedAt: "2026-12-17",
     tags: ["LLM", "Prompt chaining", "AI agents", "AI pipelines"],
     status: "published",
