@@ -56,6 +56,7 @@ src/
     icons/      SVG icons, imported as React components
     images/     images (most rendered through next/image)
 public/         files served as they are, such as the Open Graph image and the CV
+scripts/        announce-new-posts.ts and announcement-email.ts, which email new posts to the newsletter list from GitHub Actions
 ```
 
 ## Analytics
@@ -97,7 +98,7 @@ Keep source images at about twice their largest displayed size. `next/image` ser
 
 ## Writing a blog post
 
-Posts are MDX files reviewed in a pull request, like any other change. Merging publishes a post; a deploy never sends email.
+Posts are MDX files reviewed in a pull request, like any other change. Merging publishes a post, and once production serves it, subscribers get an email about it (see [Newsletter](#newsletter)).
 
 1. **Create.** On a new branch, add the post to `allPosts` in `src/content/blog/index.ts` with `status: "draft"`, then write `src/content/blog/<slug>.mdx` with the same `slug`. The title, summary, dates and topics come from `index.ts`, so the MDX file holds only the text, with headings starting at `##`. `placeholder-post.mdx` shows every format a post can use; it stays a draft, so it only shows in `npm run dev` and on previews.
    - **Code:** name the language after the opening fence (` ```ts `). Add `title="retry.ts"` to show a file name and `{6-7}` to highlight lines.
@@ -105,7 +106,7 @@ Posts are MDX files reviewed in a pull request, like any other change. Merging p
    - **Link preview image (optional):** a 1200×630 file in `public/blog/<slug>/`, set in `socialImage`. Without one, previews use `public/og-image.jpg`.
    - **Scanning and search:** readers skim, so add a short "In short" callout (a blockquote with a list) after the opening paragraphs, write headings that say what each section tells, put key terms in bold where they are defined, and use a list or a table where things are listed or compared. Name the post's main concept in the summary, which is also the page description for search engines. A table with two columns fits a phone screen; wider ones scroll sideways.
 2. **Review.** `npm run dev` shows drafts at `/blog/<slug>`, and so does the pull request's Vercel preview, with a Draft label and a `noindex` tag. Check every fact and number against a source, keep anonymous whatever must stay anonymous, and read the page on a phone.
-3. **Publish.** In the same pull request, set `status: "published"` and `publishedAt` to the publication date, then merge. The production deploy adds the post to `/blog`, the home page, the RSS feed (`/blog/feed.xml`) and the sitemap. Then post the short LinkedIn version with a link to it. Announcing the post by email is a separate, manual step after checking the live page (see [Newsletter](#newsletter)).
+3. **Publish.** In the same pull request, set `status: "published"` and `publishedAt` to the publication date, then merge. The production deploy adds the post to `/blog`, the home page, the RSS feed (`/blog/feed.xml`) and the sitemap. Then post the short LinkedIn version with a link to it. The newsletter email about the post goes out on its own a few minutes after the merge (see [Newsletter](#newsletter)), so merge only when the post is ready to be read.
 4. **Update.** Edit the MDX in a pull request. For changes readers should know about, set `updatedAt`, which shows on the page and goes to the sitemap and the structured data. Never change the slug of a published post, since its URL has been shared; if it can't be avoided, add a redirect in `next.config.mjs`.
 5. **Unpublish.** Set `status` back to `"draft"`, and the page becomes a 404 in production.
 
@@ -117,14 +118,20 @@ Readers sign up at the end of each post and of `/blog` ([#6](https://github.com/
 
 Abuse protection: a hidden field that only bots fill in, and a Vercel Firewall rate limit rule on `/api/newsletter` (5 requests per 10 minutes per IP), set in the dashboard. The logs record Brevo's response code, never the address.
 
-Announcing a new post, always by hand and never from a deploy:
+### Announcing new posts
 
-1. Merge the post's pull request and check the live page.
-2. In Brevo, create an email campaign for the blog list, sent by Leonardo Cunha, dev@leonardo-cunha.com.
-3. Subject "New post: " followed by the title. In the body, the post's summary (the one in `src/content/blog/index.ts`) and its link.
-4. Send a test to your own addresses only and read it on a phone.
-5. Send it to the list. Brevo only sends to confirmed contacts who have not unsubscribed.
-6. The campaign stays in Brevo's history with its date, which is where to check that a post has already been announced.
+Every new post is emailed to the list once, without anyone pressing a button. Vercel reports each deployment to GitHub; after a successful production deployment, `.github/workflows/announce-new-posts.yml` runs `scripts/announce-new-posts.ts`, which:
+
+1. Picks the published posts dated on or after the day this started (2026-12-17, the `ANNOUNCE_FROM` constant), at most 14 days old and without `announce: false`. Older posts were announced by hand.
+2. Skips any post that already has a Brevo campaign whose name holds `[post:<slug>]`, whatever its status. A draft with that marker, left by a run that stopped halfway, is sent instead of creating another one.
+3. Waits until the post's page answers on www.leonardo-cunha.com, then creates a campaign for the blog list, sent by Leonardo Cunha (sender 1, dev@leonardo-cunha.com), with the subject "New post: " followed by the title, and sends it. The email (`scripts/announcement-email.ts`) has the post's title, its summary from `src/content/blog/index.ts`, a button to the post and Brevo's unsubscribe link. Brevo only sends to confirmed contacts who have not unsubscribed.
+
+The workflow logs show what was sent, by campaign ID, never an address. A failed send turns the run red, and GitHub emails the repository owner.
+
+- **One-time setup:** create an API key in Brevo (SMTP & API, API keys) and add it to this repository as an Actions secret named `BREVO_API_KEY` (Settings, Secrets and variables, Actions). It can be a different key from the one in Vercel. Without it, a run with a post to send fails and says so.
+- **See what it would send, or retry:** Actions tab, "Announce new posts", "Run workflow". The dry run (the default) only lists what it would do; untick it to send.
+- **Publish without an email:** set `announce: false` in the post's entry in `src/content/blog/index.ts`. To stop all emails, disable the workflow in the Actions tab.
+- **One email about several posts:** make it by hand in Brevo with the HTML from `buildAnnouncementEmail` in `scripts/announcement-email.ts`, and put every post's marker in the campaign name so the workflow leaves those posts alone.
 
 ## Checks
 
