@@ -20,6 +20,15 @@ export type Post = {
 
 const allPosts: Post[] = [
   {
+    slug: "one-job-per-step",
+    title: "One AI prompt can write the article. Why use a chain of steps?",
+    summary:
+      "Why I split an LLM article pipeline into small steps (prompt chaining) with a final review, why that isn't an AI agent, and what it cost.",
+    publishedAt: "2026-12-17",
+    tags: ["LLM", "Prompt chaining", "AI agents", "AI pipelines"],
+    status: "published",
+  },
+  {
     slug: "design-sync-for-the-worst-device",
     title: "Design sync for the worst device, not the typical one",
     summary:
