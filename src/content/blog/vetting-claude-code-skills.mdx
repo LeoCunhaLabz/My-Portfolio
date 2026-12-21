@@ -1,0 +1,90 @@
+A Claude Code skill is mostly plain English. So why do I review each one like code? Because my coding agent does what it says.
+
+Lists of Claude Code skills to install are everywhere right now. I treat every outside skill like a dependency. [ONYX](https://onyxtreino.com.br), the powerlifting log I'm building alone with coding agents (Claude Code and GitHub Copilot), uses skills from three public repositories, for design and for marketing content.
+
+Picture a stranger writing a page of your new hire's manual. You'd read that page before day one. Here is what I read in every outside skill, what I leave out, and what it costs.
+
+> **In short**
+>
+> - A **skill** is a folder of instructions, sometimes with scripts, that a coding agent like Claude Code loads when the skill fits the task, or when I call it. The agent acts on that text in my repository.
+> - So every outside skill in ONYX goes through four rules: pin it, read it first, take only what's needed, and never edit it.
+> - In practice, I took 3 of 53 skills from one repository, left out an installer's hooks, and said no to one design skill.
+> - The cost: every update is a manual review of the diff.
+
+## What a Claude Code skill is, and why its text matters
+
+A Claude Code skill is a folder with a `SKILL.md` file: a name, a short description and instructions written in Markdown. Some skills also bring scripts or reference files. Claude Code keeps the name and the description in view, and reads the full instructions when the skill fits the task, or when I call it.
+
+That makes a skill different from a blog post with tips. The agent doesn't just read the text. It acts on it, in my repository, with the access I gave it. A new line in a skill can tell the agent to run a command, install a package or change a setting.
+
+That's why I treat a skill like a **dependency**: something written by someone else that becomes part of how my project works.
+
+![Diagram: a page a stranger wrote in a new hire's manual, and four things you'd do with it before day one.](/blog/vetting-claude-code-skills/new-hire-manual-page-from-a-stranger.png "An outside skill is like a page a stranger wrote in your new hire's manual.")
+
+## Four rules for every third-party skill
+
+### 1. Pin it: copy it in at a fixed commit, with its license
+
+I copy each outside skill into my repository at a fixed commit, together with its license file. Engineers call this **vendoring**. One file keeps the record of each source repository and the commit I copied. Two of the sources use the MIT license, and one uses Apache-2.0.
+
+Pinning means the agent reads the same text tomorrow that it read today. The text only changes when I update it, in a commit I can review.
+
+### 2. Read it first: what I look for in the diff
+
+To update a skill, I download the source at the new commit. Before copying anything, I read the diff: every line of text that changed. I look for four things:
+
+- **Network commands**, like a request to an outside address.
+- **Package installs.**
+- **Writes to settings or hooks**, which change how the agent runs.
+- **New rules that clash with mine** in AGENTS.md, the project's rules file for agents.
+
+Then I copy the folder and update the commit in the record.
+
+Some commands in a skill's text are examples, not steps. The marketing skills mention commands like `brew install`, `npx playwright install` and `curl` recipes. They come from the skills' authors, and the record in my repository says they are not steps for this project.
+
+### 3. Take only what's needed: 3 of 53, and no installer hooks
+
+One repository had 53 marketing skills. I took 3: product marketing, social media and video. I left out the ones for ads, email, SEO, pricing and conversion, plus its tools folder and its scripts. The 3 I took are text only: Markdown files and evals, with no scripts.
+
+The same goes for installers. One design skill has an official installer that registers **hooks**: commands that Claude Code runs on its own at set moments.
+
+This installer adds three hooks to `.claude/settings.json`. They run when a session starts, after every file the agent edits or writes, and when the agent finishes responding. I didn't install them, so the skill runs only when it is called.
+
+That skill also has a launcher, which downloads the engine binary from the project's own GitHub Releases. The launcher checks the file's SHA-256 checksum, a fingerprint of the file, before it runs it. A checksum proves the file is the one the launcher expects, not what the program does.
+
+That's the kind of detail worth knowing before an install: what gets downloaded, from where, and whether it is checked.
+
+### 4. Never edit it: my changes live in my own files
+
+I never change the vendored files. My adjustments live in my own skills, like design-onyx and onyx-conteudo, and in AGENTS.md. They are meant to win when an outside skill contradicts the project.
+
+So an update is a folder swap: I replace the whole folder with the new version. Nothing of mine lives inside it, so nothing of mine gets lost.
+
+That priority is text the agent reads, not a lock. That's one more reason to read the diff: a new rule in an outside skill can still pull the agent in another direction.
+
+![Diagram: a skill from a public repository passes four rules before my coding agent follows it.](/blog/vetting-claude-code-skills/four-rules-before-a-skill-reaches-the-agent.png "The four rules every outside skill in ONYX goes through before my coding agent follows it.")
+
+## A design skill I reviewed and left out
+
+Reading first also means saying no. I reviewed another design skill and didn't vendor it, because it contradicts the design direction of ONYX.
+
+About 10 of its rules did fit the project. I adapted those into my own design skill, with credit.
+
+## A package and a skill, side by side
+
+| A package dependency | A Claude Code skill |
+| --- | --- |
+| Code my app runs | Text my agent follows, sometimes with scripts |
+| Pinned to a version in a lockfile | Pinned by copying it in at a fixed commit |
+| An update brings new code | An update brings new instructions |
+| Reviewed through its changelog, diff and tests | Reviewed by reading the diff of its text |
+
+## The cost, and why I accept it
+
+Every update is a manual review: download, read the diff, copy, update the record. The more often a skill changes, the more of my time it takes.
+
+I accept that trade-off because a skill acts inside my repository. An unread change in a skill is a change to how my agent works, and I'd rather see it first.
+
+A skill is code written in plain English, so I review it like code.
+
+More from building [ONYX](https://onyxtreino.com.br): [Design sync for the worst device, not the typical one](/blog/design-sync-for-the-worst-device).
