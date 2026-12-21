@@ -20,6 +20,15 @@ export type Post = {
 
 const allPosts: Post[] = [
   {
+    slug: "vetting-claude-code-skills",
+    title: "Third-party Claude Code skills are dependencies. Here's how I vet them",
+    summary:
+      "A Claude Code skill's text becomes my agent's instructions, so I treat third-party skills like dependencies: pinned, read before each update, never edited.",
+    publishedAt: "2026-12-21",
+    tags: ["Claude Code", "Agent skills", "Dependencies", "ONYX"],
+    status: "published",
+  },
+  {
     slug: "one-job-per-step",
     title: "One AI prompt can write the article. Why use a chain of steps?",
     summary:
