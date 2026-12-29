@@ -16,6 +16,9 @@ export type Post = {
   // A 1200×630 image in public/ for link previews. Without one, the site's image is used.
   socialImage?: { src: string; alt: string };
   status: "draft" | "published";
+  // Set to false to publish the post without emailing the newsletter list. See the
+  // Newsletter section of the README.
+  announce?: boolean;
 };
 
 const allPosts: Post[] = [
