@@ -1,0 +1,95 @@
+When goals conflict, there is no single best answer. A tool that hands you one has already made a choice for you.
+
+Think of treating sewage before it reaches a river. More treatment protects the river's oxygen, but it costs more. How much oxygen is worth how much effort is a judgment call. It belongs to the person who answers for the decision, not to the code.
+
+I was the only developer of a Windows desktop app, written in Python, that simulates how effluents (wastewater, such as sewage) affect a river's water quality. I built it for an environmental engineering PhD researcher.
+
+Its optimizer searches for where each effluent chosen for optimization should be discharged and how much it should be treated first. It doesn't hand back one best answer. It hands back a Pareto front.
+
+> **In short**
+>
+> - **A weighted score** (each goal multiplied by a weight, then added into one number) hides the trade-off in weights that someone sets in the code.
+> - **A Pareto front** (the options where no goal can get better without another getting worse) shows the trade-off instead. In the simulator I built, the researcher can compare the options and pick one.
+> - **The price:** more options to read, so the optimizer filters out near-duplicates.
+> - **When one score is enough:** the people who own the decision already agree on the weights, or a system must act on its own.
+
+## A map app shows why one answer hides a choice
+
+Picture a map app with four ways to drive from home to work. The times and tolls below are an example, not data from any app.
+
+| Route | Time | Tolls |
+| --- | --- | --- |
+| A, fastest | 25 min | 2 |
+| B, fewer tolls | 32 min | 1 |
+| C, no tolls | 41 min | 0 |
+| D | 38 min | 2 |
+
+If the app showed only route A, it would have decided for you that tolls don't matter. If it ranked the routes by one score, say minutes plus 10 for every toll, the 10 would decide. With 10, route C wins. With 5, route A wins. Nobody asked you about the 10.
+
+Route D is different. Route B is faster and has fewer tolls, so nobody who cares about time and tolls should pick D. A, B and C are the routes that no other route beats on both. Together they are the **Pareto front**: the options where you can't make one goal better without making another worse.
+
+![Example map: routes A, B and C trade time for tolls; route D is beaten by route B on both.](/blog/pareto-front-vs-weighted-score/map-app-routes-pareto-front.png "Example: routes A, B and C are the Pareto front. Route B beats route D on both time and tolls.")
+
+## Up to five goals, and why some pull against each other
+
+The simulator splits the river and each tributary into short segments, 100 m by default. Each segment updates flow, velocity, depth, BOD and dissolved oxygen from the segment before it.
+
+**BOD** (biochemical oxygen demand) is how much oxygen the organic load will use up. **Dissolved oxygen** is what fish and other life in the river need. The equations come from QUAL-UFMG, a published water-quality model; I turned them into code.
+
+In an optimized run, each candidate solution sets two things for every effluent chosen for optimization: where it is discharged, and how much it is treated first. The simulator scores each candidate on up to five goals:
+
+- total treatment effort;
+- inequity between the sources;
+- the best stretch of river for each source;
+- violations of the dissolved oxygen limit that CONAMA, Brazil's national environment council, sets for the river's class;
+- violations of the BOD limit for that class.
+
+Some of these goals pull against each other. Less treatment puts more organic load into the river, and that can push oxygen below the limit downstream. More treatment protects the river and raises the effort.
+
+## One weighted score vs a Pareto front
+
+The usual shortcut is a **weighted score**, also called a weighted sum: multiply each goal by a weight, add the results, and keep the candidate with the best total. It is simple, and it returns one answer.
+
+But the weights are the trade-off. Someone has to decide how much one violation is worth in treatment effort. In a weighted score, that someone is whoever sets the weights, before anyone sees the options.
+
+After analyzing different methods, I chose to keep the trade-off visible instead. The simulator's optimizer is a **multi-objective genetic algorithm**: a search that improves a population of candidates over generations by mixing and changing them. It scores each candidate on every goal separately and returns a Pareto front for the researcher to choose from.
+
+### Side by side: who decides the trade-off
+
+| One weighted score | A Pareto front |
+| --- | --- |
+| Every goal times a weight, added into one number | Every option where no goal can get better without another getting worse |
+| One answer | A set of options |
+| The weights decide the trade-off | The person reading the front decides |
+| Quick to read | More options to read |
+| New priorities need new weights | New priorities mean another pick from the same options |
+
+![Diagram: one weighted score lets weights set in code make the choice; a Pareto front lets the researcher choose.](/blog/pareto-front-vs-weighted-score/weighted-score-vs-pareto-front.png "One weighted score makes the choice inside the code; a Pareto front leaves it to the researcher. Illustration, not study data.")
+
+## What the researcher sees in the app
+
+Along with the Pareto front, the app draws oxygen, BOD and flow along the river. It exports every solution, or only the chosen one, to CSV or Excel.
+
+I built the interface with PyQt5 and the charts with Matplotlib. Twenty-two automated tests cover the model's coefficients, the river simulation, the Pareto front, the genetic operators and full optimization runs.
+
+The study and its findings are the researcher's. This article is about the software, not about the results it produced.
+
+## What it costs: more options, and a heavy search either way
+
+A front can hold many options, and some of them sit very close together. So I made the optimizer filter out near-duplicate options, to keep the list shorter.
+
+The search itself is heavy too, with or without a front. Every candidate is a full simulation of the river. With the default settings, 300 candidates over 100 generations, one optimized run simulates the river about 30,000 times.
+
+The app reports progress while it runs. I also wrote a 30-page manual that explains how population size, mutation rate and the number of generations trade speed for quality. With it, the researcher can size each run.
+
+## When one weighted score is the right call
+
+A weighted score isn't wrong. If the people who own the decision have already agreed on the weights, a score is simpler and goes straight to one answer. And a system that must act on its own, with no one there to choose, needs a single answer.
+
+The problem starts when nobody has agreed on the weights. Then the weights are a decision too, and it shouldn't be made quietly in the code.
+
+## What I would tell another engineer
+
+- When goals conflict, ask who owns the trade-off before you write the scoring function.
+- If it isn't you, return the Pareto front, not one answer.
+- Filter near-duplicates so the options stay readable, and explain the settings so people can size each run.

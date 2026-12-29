@@ -20,6 +20,15 @@ export type Post = {
 
 const allPosts: Post[] = [
   {
+    slug: "pareto-front-vs-weighted-score",
+    title: "One weighted score or a Pareto front? Show the trade-offs, don't hide them",
+    summary:
+      "Treating sewage costs money; skipping it hurts the river. Why the river simulator I built returns a Pareto front instead of one weighted score.",
+    publishedAt: "2026-12-28",
+    tags: ["Pareto front", "Trade-offs", "Multi-objective optimization", "Python"],
+    status: "published",
+  },
+  {
     slug: "vetting-claude-code-skills",
     title: "Third-party Claude Code skills are dependencies. Here's how I vet them",
     summary:
