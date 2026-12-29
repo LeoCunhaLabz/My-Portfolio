@@ -52,7 +52,7 @@ The usual shortcut is a **weighted score**, also called a weighted sum: multiply
 
 But the weights are the trade-off. Someone has to decide how much one violation is worth in treatment effort. In a weighted score, that someone is whoever sets the weights, before anyone sees the options.
 
-The simulator keeps the trade-off visible instead. Its optimizer is a **multi-objective genetic algorithm**: a search that improves a population of candidates over generations by mixing and changing them. It scores each candidate on every goal separately and returns a Pareto front for the researcher to choose from.
+After analyzing different methods, I chose to keep the trade-off visible instead. The simulator's optimizer is a **multi-objective genetic algorithm**: a search that improves a population of candidates over generations by mixing and changing them. It scores each candidate on every goal separately and returns a Pareto front for the researcher to choose from.
 
 ### Side by side: who decides the trade-off
 
@@ -64,7 +64,7 @@ The simulator keeps the trade-off visible instead. Its optimizer is a **multi-ob
 | Quick to read | More options to read |
 | New priorities need new weights | New priorities mean another pick from the same options |
 
-![Diagram: one weighted score lets weights set in code pick one answer; a Pareto front lets the researcher pick.](/blog/pareto-front-vs-weighted-score/weighted-score-vs-pareto-front.png "One weighted score makes the choice inside the code; a Pareto front leaves it to the researcher. Illustration, not study data.")
+![Diagram: one weighted score lets weights set in code make the choice; a Pareto front lets the researcher choose.](/blog/pareto-front-vs-weighted-score/weighted-score-vs-pareto-front.png "One weighted score makes the choice inside the code; a Pareto front leaves it to the researcher. Illustration, not study data.")
 
 ## What the researcher sees in the app
 
